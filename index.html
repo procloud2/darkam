@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DuckNodes — Премиум игровой хостинг</title>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg2:#111a2e;
+    --primary:#ffd23f;
+    --primary-dark:#e6b800;
+    --accent:#ff6b35;
+    --text:#ffffff;
+    --text-muted:#a0aec0;
+    --card:rgba(255,255,255,0.05);
+    --border:rgba(255,210,63,0.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{scroll-behavior:smooth;}
+  body{
+    font-family:'Segoe UI',Tahoma,sans-serif;
+    background:linear-gradient(135deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--text);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  /* Animated background */
+  .bg-anim{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,210,63,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(255,107,53,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(100,150,255,0.08) 0%, transparent 70%);
+    animation:bgshift 20s ease-in-out infinite alternate;
+  }
+  @keyframes bgshift{
+    0%{transform:scale(1) rotate(0deg);}
+    100%{transform:scale(1.1) rotate(5deg);}
+  }
+  /* Header */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    backdrop-filter:blur(20px);
+    background:rgba(10,14,26,0.7);
+    border-bottom:1px solid var(--border);
+    padding:1rem 2rem;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    display:flex;align-items:center;gap:0.6rem;
+    font-size:1.6rem;font-weight:800;
+    background:linear-gradient(45deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .logo-emoji{font-size:2rem;-webkit-text-fill-color:initial;animation:wiggle 3s ease-in-out infinite;}
+  @keyframes wiggle{
+    0%,100%{transform:rotate(-5deg);}
+    50%{transform:rotate(5deg);}
+  }
+  nav ul{display:flex;list-style:none;gap:2rem;align-items:center;}
+  nav a{
+    color:var(--text);text-decoration:none;font-weight:500;
+    transition:color 0.3s;position:relative;
+  }
+  nav a:hover{color:var(--primary);}
+  nav a::after{
+    content:'';position:absolute;bottom:-4px;left:0;
+    width:0;height:2px;background:var(--primary);transition:width 0.3s;
+  }
+  nav a:hover::after{width:100%;}
+  .currency-selector{
+    background:var(--card);border:1px solid var(--border);
+    color:var(--text);padding:0.5rem 1rem;border-radius:8px;
+    cursor:pointer;font-weight:600;
+  }
+  .currency-selector option{background:var(--bg);color:var(--text);}
+  /* Hero */
+  .hero{
+    min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+    gap:2rem;align-items:center;padding:8rem 3rem 4rem;
+  }
+  .hero-content h1{
+    font-size:clamp(2.5rem,5vw,4.5rem);font-weight:900;
+    line-height:1.1;margin-bottom:1.5rem;
+  }
+  .hero-content h1 span{
+    background:linear-gradient(45deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero-content p{
+    font-size:1.2rem;color:var(--text-muted);
+    margin-bottom:2rem;line-height:1.6;
+  }
+  .cta-group{display:flex;gap:1rem;flex-wrap:wrap;}
+  .btn{
+    padding:1rem 2rem;border-radius:12px;font-weight:700;
+    font-size:1rem;cursor:pointer;border:none;text-decoration:none;
+    display:inline-flex;align-items:center;gap:0.5rem;
+    transition:all 0.3s;
+  }
+  .btn-primary{
+    background:linear-gradient(45deg,var(--primary),var(--primary-dark));
+    color:#000;box-shadow:0 4px 20px rgba(255,210,63,0.4);
+  }
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(255,210,63,0.6);}
+  .btn-secondary{
+    background:transparent;color:var(--text);
+    border:2px solid var(--primary);
+  }
+  .btn-secondary:hover{background:var(--primary);color:#000;transform:translateY(-3px);}
+  #duck3d{
+    width:100%;height:600px;border-radius:24px;
+    background:radial-gradient(circle,rgba(255,210,63,0.1) 0%,transparent 70%);
+  }
+  /* Stats */
+  .stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:2rem;padding:3rem;margin:0 2rem;
+    background:var(--card);border-radius:24px;border:1px solid var(--border);
+  }
+  .stat{text-align:center;}
+  .stat-num{
+    font-size:3rem;font-weight:900;
+    background:linear-gradient(45deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .stat-label{color:var(--text-muted);margin-top:0.5rem;}
+  /* Sections */
+  section{padding:5rem 3rem;}
+  .section-title{
+    text-align:center;font-size:2.8rem;font-weight:800;margin-bottom:1rem;
+  }
+  .section-title span{
+    background:linear-gradient(45deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .section-sub{text-align:center;color:var(--text-muted);margin-bottom:3rem;font-size:1.1rem;}
+  /* Games */
+  .games-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:1.5rem;max-width:1300px;margin:0 auto;
+  }
+  .game-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:2rem;text-align:center;
+    transition:all 0.3s;cursor:pointer;
+  }
+  .game-card:hover{
+    transform:translateY(-10px);
+    border-color:var(--primary);
+    box-shadow:0 15px 40px rgba(255,210,63,0.2);
+  }
+  .game-icon{font-size:4rem;margin-bottom:1rem;}
+  .game-card h3{font-size:1.3rem;margin-bottom:0.5rem;}
+  .game-card p{color:var(--text-muted);font-size:0.9rem;}
+  /* Pricing */
+  .pricing-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:2rem;max-width:1300px;margin:0 auto;
+  }
+  .price-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:24px;padding:2.5rem;position:relative;
+    transition:all 0.3s;
+  }
+  .price-card:hover{transform:translateY(-10px);border-color:var(--primary);}
+  .price-card.popular{
+    background:linear-gradient(135deg,rgba(255,210,63,0.15),rgba(255,107,53,0.1));
+    border:2px solid var(--primary);
+    transform:scale(1.05);
+  }
+  .popular-badge{
+    position:absolute;top:-12px;right:20px;
+    background:linear-gradient(45deg,var(--primary),var(--accent));
+    color:#000;padding:0.3rem 1rem;border-radius:20px;
+    font-weight:700;font-size:0.85rem;
+  }
+  .plan-name{font-size:1.3rem;font-weight:700;color:var(--primary);margin-bottom:0.5rem;}
+  .plan-price{font-size:2.5rem;font-weight:900;margin-bottom:0.3rem;}
+  .plan-price small{font-size:1rem;color:var(--text-muted);font-weight:400;}
+  .plan-desc{color:var(--text-muted);margin-bottom:1.5rem;font-size:0.95rem;}
+  .plan-features{list-style:none;margin-bottom:2rem;}
+  .plan-features li{
+    padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.05);
+    display:flex;align-items:center;gap:0.5rem;
+  }
+  .plan-features li::before{content:'✓';color:var(--primary);font-weight:bold;}
+  .plan-btn{
+    width:100%;padding:1rem;border-radius:12px;border:none;
+    background:linear-gradient(45deg,var(--primary),var(--primary-dark));
+    color:#000;font-weight:700;cursor:pointer;font-size:1rem;
+    transition:all 0.3s;
+  }
+  .plan-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,210,63,0.4);}
+  /* Features */
+  .features-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:2rem;max-width:1300px;margin:0 auto;
+  }
+  .feature{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:2rem;transition:all 0.3s;
+  }
+  .feature:hover{transform:translateY(-5px);border-color:var(--primary);}
+  .feature-icon{
+    width:60px;height:60px;border-radius:15px;
+    background:linear-gradient(45deg,var(--primary),var(--accent));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;margin-bottom:1rem;
+  }
+  .feature h3{margin-bottom:0.5rem;font-size:1.2rem;}
+  .feature p{color:var(--text-muted);line-height:1.6;}
+  /* Footer */
+  footer{
+    background:rgba(0,0,0,0.4);padding:3rem;text-align:center;
+    border-top:1px solid var(--border);margin-top:5rem;
+  }
+  footer p{color:var(--text-muted);margin-top:1rem;}
+  .footer-links{
+    display:flex;justify-content:center;gap:2rem;
+    margin-top:1.5rem;flex-wrap:wrap;
+  }
+  .footer-links a{color:var(--text-muted);text-decoration:none;transition:color 0.3s;}
+  .footer-links a:hover{color:var(--primary);}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding:7rem 1.5rem 2rem;}
+    #duck3d{height:400px;}
+    nav ul{gap:1rem;font-size:0.9rem;}
+    nav ul li:not(.cur-li){display:none;}
+    header{padding:1rem;}
+    section{padding:3rem 1.5rem;}
+    .price-card.popular{transform:none;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-anim"></div>
+
+<header>
+  <div class="logo">
+    <span class="logo-emoji">🦆</span>
+    <span>DuckNodes</span>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#games">Игры</a></li>
+      <li><a href="#pricing">Тарифы</a></li>
+      <li><a href="#features">Возможности</a></li>
+      <li><a href="#contact">Контакты</a></li>
+      <li class="cur-li">
+        <select class="currency-selector" id="currency">
+          <option value="RUB">₽ RUB</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="UAH">₴ UAH</option>
+          <option value="KZT">₸ KZT</option>
+          <option value="BYN">Br BYN</option>
+        </select>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>Игровой хостинг <span>нового уровня</span> 🦆</h1>
+    <p>DuckNodes — мощные серверы для Minecraft, CS2, Rust, ARK и десятков других игр.
+      Молниеносный запуск, защита от DDoS и поддержка 24/7. Запусти свой сервер за 60 секунд!</p>
+    <div class="cta-group">
+      <a href="#pricing" class="btn btn-primary">🚀 Выбрать тариф</a>
+      <a href="#features" class="btn btn-secondary">Узнать больше</a>
+    </div>
+  </div>
+  <div id="duck3d"></div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" data-target="15000">0</div><div class="stat-label">Активных серверов</div></div>
+  <div class="stat"><div class="stat-num" data-target="99">0</div><div class="stat-label">Uptime %</div></div>
+  <div class="stat"><div class="stat-num" data-target="60">0</div><div class="stat-label">Секунд до запуска</div></div>
+  <div class="stat"><div class="stat-num" data-target="24">0</div><div class="stat-label">/7 Поддержка</div></div>
+</div>
+
+<section id="games">
+  <h2 class="section-title">Поддерживаемые <span>игры</span></h2>
+  <p class="section-sub">Более 50 популярных игр готовы к запуску в один клик</p>
+  <div class="games-grid">
+    <div class="game-card"><div class="game-icon">⛏️</div><h3>Minecraft</h3><p>Java & Bedrock</p></div>
+    <div class="game-card"><div class="game-icon">🔫</div><h3>CS 2</h3><p>Counter-Strike 2</p></div>
+    <div class="game-card"><div class="game-icon">🏝️</div><h3>Rust</h3><p>Сервер выживания</p></div>
+    <div class="game-card"><div class="game-icon">🦖</div><h3>ARK</h3><p>Survival Evolved</p></div>
+    <div class="game-card"><div class="game-icon">🎮</div><h3>GTA V</h3><p>FiveM & RageMP</p></div>
+    <div class="game-card"><div class="game-icon">🧟</div><h3>DayZ</h3><p>Зомби-апокалипсис</p></div>
+    <div class="game-card"><div class="game-icon">⚔️</div><h3>Valheim</h3><p>Викинги онлайн</p></div>
+    <div class="game-card"><div class="game-icon">🚜</div><h3>FS22</h3><p>Farming Simulator</p></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2 class="section-title">Выбери свой <span>тариф</span></h2>
+  <p class="section-sub">Гибкие планы для каждого. Без скрытых платежей. Отмена в любой момент.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="plan-name">🥚 DUCKLING</div>
+      <div class="plan-price"><span class="price" data-rub="299">299</span> <small>/ мес</small></div>
+      <div class="plan-desc">Идеально для друзей и небольших серверов</div>
+      <ul class="plan-features">
+        <li>2 GB RAM DDR4</li>
+        <li>2 vCPU AMD Ryzen</li>
+        <li>20 GB NVMe SSD</li>
+        <li>До 10 игроков</li>
+        <li>Защита от DDoS</li>
+      </ul>
+      <button class="plan-btn">Заказать</button>
+    </div>
+    <div class="price-card popular">
+      <div class="popular-badge">⭐ ПОПУЛЯРНЫЙ</div>
+      <div class="plan-name">🦆 DUCK</div>
+      <div class="plan-price"><span class="price" data-rub="599">599</span> <small>/ мес</small></div>
+      <div class="plan-desc">Лучший выбор для большинства игроков</div>
+      <ul class="plan-features">
+        <li>4 GB RAM DDR4</li>
+        <li>4 vCPU AMD Ryzen</li>
+        <li>50 GB NVMe SSD</li>
+        <li>До 50 игроков</li>
+        <li>Премиум защита DDoS</li>
+        <li>Бэкапы каждый день</li>
+      </ul>
+      <button class="plan-btn">Заказать</button>
+    </div>
+    <div class="price-card">
+      <div class="plan-name">🦢 SWAN</div>
+      <div class="plan-price"><span class="price" data-rub="1199">1199</span> <small>/ мес</small></div>
+      <div class="plan-desc">Для крупных сообществ и проектов</div>
+      <ul class="plan-features">
+        <li>8 GB RAM DDR4</li>
+        <li>6 vCPU AMD Ryzen</li>
+        <li>100 GB NVMe SSD</li>
+        <li>До 200 игроков</li>
+        <li>Премиум защита DDoS</li>
+        <li>Бэкапы каждые 4 часа</li>
+        <li>Приоритетная поддержка</li>
+      </ul>
+      <button class="plan-btn">Заказать</button>
+    </div>
+    <div class="price-card">
+      <div class="plan-name">🐉 DRAGON</div>
+      <div class="plan-price"><span class="price" data-rub="2499">2499</span> <small>/ мес</small></div>
+      <div class="plan-desc">Максимальная мощность без компромиссов</div>
+      <ul class="plan-features">
+        <li>16 GB RAM DDR5</li>
+        <li>12 vCPU AMD EPYC</li>
+        <li>250 GB NVMe SSD</li>
+        <li>Без лимита игроков</li>
+        <li>Enterprise DDoS защита</li>
+        <li>Бэкапы каждый час</li>
+        <li>Персональный менеджер</li>
+        <li>Выделенный IP</li>
+      </ul>
+      <button class="plan-btn">Заказать</button>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <h2 class="section-title">Почему <span>DuckNodes</span>?</h2>
+  <p class="section-sub">Современная инфраструктура и забота о каждом клиенте</p>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>Молниеносный запуск</h3>
+      <p>Ваш сервер готов к работе всего за 60 секунд после оплаты. Никаких ожиданий.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🛡️</div>
+      <h3>Защита от DDoS</h3>
+      <p>Бесплатная защита уровня Tier 3 с фильтрацией до 2 Tbps. Атаки нам не страшны.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">💎</div>
+      <h3>NVMe SSD</h3>
+      <p>Только современные NVMe-накопители для мгновенной загрузки чанков и плагинов.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🌍</div>
+      <h3>Сеть по всему миру</h3>
+      <p>Дата-центры в Москве, СПб, Франкфурте, Амстердаме и Сингапуре. Низкий пинг везде.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🎯</div>
+      <h3>Удобная панель</h3>
+      <p>Современная панель Pterodactyl с поддержкой плагинов, модов и автоматизации.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">💬</div>
+      <h3>Поддержка 24/7</h3>
+      <p>Живые операторы в Discord, Telegram и тикетах. Среднее время ответа — 3 минуты.</p>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="logo" style="justify-content:center;">
+    <span class="logo-emoji">🦆</span>
+    <span>DuckNodes</span>
+  </div>
+  <p>Премиум игровой хостинг для тех, кто ценит качество.</p>
+  <div class="footer-links">
+    <a href="#">Discord</a>
+    <a href="#">Telegram</a>
+    <a href="#">VK</a>
+    <a href="#">Поддержка</a>
+    <a href="#">Документация</a>
+    <a href="#">Статус</a>
+  </div>
+  <p style="margin-top:2rem;font-size:0.9rem;">© 2026 DuckNodes. Все права защищены. Сделано с 🦆 и любовью.</p>
+</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ===== 3D Duck Scene =====
+const container = document.getElementById('duck3d');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth/container.clientHeight, 0.1, 100);
+camera.position.set(0, 1.5, 7);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enableZoom = false;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.5;
+
+// Lights
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const dir = new THREE.DirectionalLight(0xffd23f, 1.2);
+dir.position.set(5,8,5);
+dir.castShadow = true;
+scene.add(dir);
+const fill = new THREE.PointLight(0xff6b35, 0.8, 20);
+fill.position.set(-4,3,-2);
+scene.add(fill);
+
+// Materials
+const yellowMat = new THREE.MeshStandardMaterial({ color:0xffd23f, roughness:0.4, metalness:0.1 });
+const orangeMat = new THREE.MeshStandardMaterial({ color:0xff8c1a, roughness:0.5 });
+const whiteMat = new THREE.MeshStandardMaterial({ color:0xffffff });
+const blackMat = new THREE.MeshStandardMaterial({ color:0x111111, roughness:0.2 });
+
+function createDuck(){
+  const duck = new THREE.Group();
+
+  // Body
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), yellowMat);
+  body.scale.set(1.2, 1, 1.4);
+  body.castShadow = true;
+  duck.add(body);
+
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 32, 32), yellowMat);
+  head.position.set(0, 0.9, 0.9);
+  head.castShadow = true;
+  duck.add(head);
+
+  // Beak
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.6, 16), orangeMat);
+  beak.rotation.x = Math.PI/2;
+  beak.position.set(0, 0.85, 1.6);
+  duck.add(beak);
+
+  // Eyes
+  for(const x of [-0.25, 0.25]){
+    const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), whiteMat);
+    eyeWhite.position.set(x, 1.05, 1.4);
+    duck.add(eyeWhite);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), blackMat);
+    pupil.position.set(x, 1.05, 1.5);
+    duck.add(pupil);
+  }
+
+  // Tail
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.8, 8), yellowMat);
+  tail.rotation.x = -Math.PI/3;
+  tail.position.set(0, 0.4, -1.4);
+  duck.add(tail);
+
+  // Wings
+  for(const side of [-1, 1]){
+    const wing = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), yellowMat);
+    wing.scale.set(0.3, 0.6, 0.9);
+    wing.position.set(side * 1, 0.1, 0);
+    duck.add(wing);
+  }
+
+  // Feet
+  for(const side of [-1, 1]){
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.6), orangeMat);
+    foot.position.set(side * 0.35, -1, 0.1);
+    duck.add(foot);
+  }
+
+  return duck;
+}
+
+const mainDuck = createDuck();
+mainDuck.position.y = 0;
+scene.add(mainDuck);
+
+// Smaller orbiting ducks
+const smallDucks = [];
+for(let i=0; i<3; i++){
+  const d = createDuck();
+  d.scale.set(0.35, 0.35, 0.35);
+  smallDucks.push({ mesh:d, angle:(i/3)*Math.PI*2, speed:0.7+i*0.2 });
+  scene.add(d);
+}
+
+// Floating particles (server nodes)
+const particles = new THREE.Group();
+const particleMat = new THREE.MeshStandardMaterial({ color:0xffd23f, emissive:0xffd23f, emissiveIntensity:0.6 });
+for(let i=0;i<25;i++){
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), particleMat);
+  p.position.set((Math.random()-0.5)*10, (Math.random()-0.5)*6, (Math.random()-0.5)*8);
+  p.userData = { speed: 0.3 + Math.random()*0.5, offset: Math.random()*Math.PI*2 };
+  particles.add(p);
+}
+scene.add(particles);
+
+// Ground reflection
+const ringGeo = new THREE.RingGeometry(2, 2.5, 64);
+const ringMat = new THREE.MeshBasicMaterial({ color:0xffd23f, transparent:true, opacity:0.2, side:THREE.DoubleSide });
+const ring = new THREE.Mesh(ringGeo, ringMat);
+ring.rotation.x = -Math.PI/2;
+ring.position.y = -1.2;
+scene.add(ring);
+
+// Animation
+const clock = new THREE.Clock();
+function animate(){
+  const t = clock.getElapsedTime();
+
+  // Main duck bobbing
+  mainDuck.position.y = Math.sin(t*1.5) * 0.15;
+  mainDuck.rotation.z = Math.sin(t*1.2) * 0.05;
+
+  // Orbiting ducks
+  smallDucks.forEach((d,i)=>{
+    d.angle += 0.005 * d.speed;
+    const r = 3.2;
+    d.mesh.position.x = Math.cos(d.angle) * r;
+    d.mesh.position.z = Math.sin(d.angle) * r;
+    d.mesh.position.y = Math.sin(t*2 + i) * 0.4 - 0.2;
+    d.mesh.rotation.y = -d.angle + Math.PI/2;
+  });
+
+  // Particles
+  particles.children.forEach(p => {
+    p.position.y += Math.sin(t * p.userData.speed + p.userData.offset) * 0.005;
+    p.rotation.y += 0.02;
+  });
+
+  // Ring pulse
+  ring.scale.setScalar(1 + Math.sin(t*2)*0.08);
+  ringMat.opacity = 0.2 + Math.sin(t*2)*0.1;
+
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Resize
+window.addEventListener('resize', ()=>{
+  camera.aspect = container.clientWidth/container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+// ===== Currency Switcher =====
+const rates = {
+  RUB: { symbol:'₽', rate:1, position:'after' },
+  USD: { symbol:'$', rate:0.011, position:'before' },
+  EUR: { symbol:'€', rate:0.010, position:'before' },
+  UAH: { symbol:'₴', rate:0.45, position:'after' },
+  KZT: { symbol:'₸', rate:5.5, position:'after' },
+  BYN: { symbol:'Br', rate:0.034, position:'after' },
+};
+const prices = document.querySelectorAll('.price');
+const selector = document.getElementById('currency');
+
+function updatePrices(cur){
+  const info = rates[cur];
+  prices.forEach(el=>{
+    const rub = parseFloat(el.dataset.rub);
+    let converted = rub * info.rate;
+    if(cur === 'USD' || cur === 'EUR' || cur === 'BYN'){
+      converted = converted.toFixed(2);
+    } else {
+      converted = Math.round(converted);
+    }
+    el.textContent = info.position === 'before'
+      ? info.symbol + converted
+      : converted + ' ' + info.symbol;
+  });
+}
+selector.addEventListener('change', e => updatePrices(e.target.value));
+
+// ===== Stats counter =====
+const statNums = document.querySelectorAll('.stat-num');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      let cur = 0;
+      const step = target / 60;
+      const tick = () => {
+        cur += step;
+        if(cur < target){
+          el.textContent = Math.floor(cur).toLocaleString('ru');
+          requestAnimationFrame(tick);
+        } else {
+          el.textContent = target.toLocaleString('ru') + (target === 99 ? '.9' : '');
+        }
+      };
+      tick();
+      observer.unobserve(el);
+    }
+  });
+}, { threshold:0.5 });
+statNums.forEach(n => observer.observe(n));
+
+// ===== Plan buttons =====
+document.querySelectorAll('.plan-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.price-card');
+    const plan = card.querySelector('.plan-name').textContent;
+    alert('🦆 Спасибо за выбор тарифа ' + plan + '!\nВ реальном проекте здесь будет форма оплаты.');
+  });
+});
+</script>
+</body>
+</html>
