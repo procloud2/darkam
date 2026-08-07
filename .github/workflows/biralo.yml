@@ -12,13 +12,13 @@ jobs:
  
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
  
       - name: Set hostname to biralo
         run: sudo hostnamectl set-hostname biralo
  
       - name: Download VPS backup (if any)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: vps-backup
           path: ./backup
@@ -65,7 +65,7 @@ jobs:
           fi
  
       - name: Start tmate session for SSH access
-        uses: mxschmitt/action-tmate@v3
+        uses: mxschmitt/action-tmate@v3.24
  
       - name: Show Tailscale IP and tmate info
         run: |
@@ -86,7 +86,7 @@ jobs:
           zip -r backup.zip /opt/vps-backup
  
       - name: Upload VPS backup artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: vps-backup
           path: backup.zip
